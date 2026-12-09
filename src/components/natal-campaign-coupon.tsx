@@ -13,6 +13,8 @@ interface NatalCampaignCouponProps {
 const RECEIPT_WIDTH_PX = 302;
 const RECEIPT_MIN_HEIGHT_PX = 113;
 const CAMPAIGN_QR_URL = 'http://www.gruporihappy.com.br/natalrihappy';
+const LEGAL_FOOTER_TEXT =
+  '*Promoção "A Magia do Natal o Ano Todo" (Modalidade Assemelhada a Sorteio), para pessoas físicas maiores de 18 anos, residentes no Brasil. Compras e cadastros: 05/12/2026 (00h01) a 24/12/2026 (23h59, horário de Brasília; lojas físicas conforme horário de funcionamento). Compras a partir de R$ 199,99 (valor efetivamente pago, após descontos), com CPF na nota, nas lojas físicas participantes e site rihappy.com.br = 1 Número da Sorte por cupom fiscal (não cumulativo por valor; limite de 3/CPF). Obrigatório cadastrar o cupom no hotsite com o mesmo CPF da nota e guardar o documento fiscal. Não participam compras com vale-presente/cartão-conteúdo, serviços, marketplace, itens de troca (necessário novo cupom fiscal elegível) ou compras canceladas/estornadas/devolvidas. Prêmio: 2 contemplados, cada um receberá 12 vales-compras (Happy Vale) mensais de R$ 1.000 (total R$ 12.000), não conversíveis em dinheiro, de uso exclusivo na bandeira Ri Happy (até 3 resgates por vale: 2 em loja física e 1 no site). Sorteio pela Loteria Federal em 30/12/2026; apuração em 04/01/2027 (divulgação do resultado em até 15 dias úteis após a apuração). Consulte o regulamento completo e as lojas participantes em www.gruporihappy.com.br/natalrihappy. Imagens meramente ilustrativas. Certificado de Autorização SPA/ME nº 04.054968/2026.';
 
 export function NatalCampaignCoupon({ storeName, variant = 'v1' }: NatalCampaignCouponProps) {
   if (variant === 'v2') {
@@ -83,18 +85,9 @@ export function NatalCampaignCoupon({ storeName, variant = 'v1' }: NatalCampaign
             style={{ backgroundColor: '#000000', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}
           />
 
-          {/* Rodapé legal sintético sem ambiguidade de datas */}
-          <p className="text-[9.5px] leading-[1.3] font-medium text-black text-justify">
-            *Promoção &quot;A Magia do Natal o Ano Todo&quot; (Assemelhada a Sorteio). +18 anos,
-            residentes no Brasil. Compras e cadastros: 05/12 a 24/12/2026 (até 23h59, Brasília;
-            lojas físicas conforme horário de funcionamento). A partir de R$ 199,99 (valor pago
-            após descontos) c/ CPF na nota = 1 Nº da Sorte/cupom (não cumulativo por valor; máx.
-            3/CPF; mesmo CPF na nota e cadastro). Exceto vale-presente/cartão-conteúdo, serviços,
-            marketplace, trocas e compras canceladas/devolvidas. Prêmio em Happy Vale (não
-            conversível em dinheiro; uso exclusivo Ri Happy; até 3 resgates/vale). Sorteio Loteria
-            Federal: 30/12/2026; apuração: 04/01/2027 (resultado em até 15 dias úteis). Regulamento
-            e lojas participantes: www.gruporihappy.com.br/natalrihappy. Cert. SPA/ME nº
-            04.054968/2026.
+          {/* Rodapé legal unificado */}
+          <p className="text-[10px] leading-[1.32] font-medium text-black text-justify">
+            {LEGAL_FOOTER_TEXT}
           </p>
         </div>
 
@@ -209,24 +202,9 @@ export function NatalCampaignCoupon({ storeName, variant = 'v1' }: NatalCampaign
           style={{ backgroundColor: '#000000', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}
         />
 
-        {/* Texto Legal Completo sem ambiguidade de datas */}
+        {/* Texto Legal Completo unificado */}
         <p className="text-[10px] leading-[1.32] font-medium text-black text-justify">
-          *Promoção &quot;A Magia do Natal o Ano Todo&quot; (Modalidade Assemelhada a Sorteio),
-          para pessoas físicas maiores de 18 anos, residentes no Brasil. Compras e cadastros:
-          05/12/2026 (00h01) a 24/12/2026 (23h59, horário de Brasília; lojas físicas conforme
-          horário de funcionamento). Compras a partir de R$ 199,99 (valor efetivamente pago, após
-          descontos), com CPF na nota, nas lojas físicas participantes e site rihappy.com.br = 1
-          Número da Sorte por cupom fiscal (não cumulativo por valor; limite de 3/CPF).
-          Obrigatório cadastrar o cupom no hotsite com o mesmo CPF da nota e guardar o documento
-          fiscal. Não participam compras com vale-presente/cartão-conteúdo, serviços,
-          marketplace, itens de troca (necessário novo cupom fiscal elegível) ou compras
-          canceladas/estornadas/devolvidas. Prêmio: 2 contemplados, cada um receberá 12
-          vales-compras (Happy Vale) mensais de R$ 1.000 (total R$ 12.000), não conversíveis em
-          dinheiro, de uso exclusivo na bandeira Ri Happy (até 3 resgates por vale: 2 em loja
-          física e 1 no site). Sorteio pela Loteria Federal em 30/12/2026; apuração em 04/01/2027
-          (divulgação do resultado em até 15 dias úteis após a apuração). Consulte o regulamento
-          completo e as lojas participantes em www.gruporihappy.com.br/natalrihappy. Imagens
-          meramente ilustrativas. Certificado de Autorização SPA/ME nº 04.054968/2026.
+          {LEGAL_FOOTER_TEXT}
         </p>
       </div>
 
