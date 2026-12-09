@@ -3,15 +3,102 @@
 import QRCode from 'react-qr-code';
 import { Card } from '@/components/ui/card';
 
+export type NatalCampaignVariant = 'v1' | 'v2';
+
 interface NatalCampaignCouponProps {
   storeName?: string;
+  variant?: NatalCampaignVariant;
 }
 
 const RECEIPT_WIDTH_PX = 302;
 const RECEIPT_MIN_HEIGHT_PX = 113;
 const CAMPAIGN_QR_URL = 'http://www.gruporihappy.com.br/natalrihappy';
 
-export function NatalCampaignCoupon({ storeName }: NatalCampaignCouponProps) {
+export function NatalCampaignCoupon({ storeName, variant = 'v1' }: NatalCampaignCouponProps) {
+  if (variant === 'v2') {
+    return (
+      <Card
+        className="receipt px-3 pt-3 pb-4 font-sans shadow-lg transition-all relative overflow-hidden bg-white text-black text-center border-none"
+        style={{ width: `${RECEIPT_WIDTH_PX}px`, minHeight: `${RECEIPT_MIN_HEIGHT_PX}px` }}
+      >
+        <div className="flex flex-col items-center">
+          {/* Cabeçalho enxuto */}
+          <p className="text-[10px] font-extrabold uppercase tracking-widest text-black">
+            NATAL RI HAPPY{storeName ? ` • ${storeName}` : ''}
+          </p>
+
+          <div
+            className="w-full h-[1px] bg-black my-1.5"
+            style={{ backgroundColor: '#000000', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}
+          />
+
+          {/* Chamada curta e direta */}
+          <p className="text-xs font-bold leading-tight text-black">
+            Compre <span className="font-black">R$ 199,99</span> e concorra a
+          </p>
+
+          <div className="my-1 leading-none">
+            <p className="font-black text-[34px] leading-none tracking-tighter text-black">
+              R$ 1.000
+            </p>
+            <p className="font-black text-base uppercase tracking-tight text-black">
+              POR MÊS EM BRINQUEDOS
+            </p>
+          </div>
+
+          <p className="text-[11px] font-bold leading-tight text-black">
+            todos os meses, o ano todo!
+          </p>
+
+          {/* QR Code compacto */}
+          <div className="mt-2.5 bg-white p-1">
+            <QRCode
+              value={CAMPAIGN_QR_URL}
+              size={116}
+              bgColor="#ffffff"
+              fgColor="#000000"
+              level="M"
+            />
+          </div>
+
+          {/* CTA enxuto */}
+          <div
+            className="mt-1.5 bg-black text-white py-1 px-4 rounded-full"
+            style={{ backgroundColor: '#000000', color: '#ffffff', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}
+          >
+            <p className="text-[11px] font-bold uppercase tracking-wide leading-tight">
+              Escaneie para participar
+            </p>
+          </div>
+
+          <div
+            className="w-full h-[1px] bg-black my-2"
+            style={{ backgroundColor: '#000000', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}
+          />
+
+          {/* Rodapé legal resumido */}
+          <p className="text-[8px] leading-tight font-medium text-black">
+            05/12 a 24/12/2026 • CPF na nota = 1 nº da sorte (máx. 3/CPF) • Sorteio 30/12/2026
+            <br />
+            Regulamento: www.gruporihappy.com.br/natalrihappy
+            <br />
+            Cert. Autorização SPA/ME nº 04.054968/2026
+          </p>
+        </div>
+
+        {/* Efeito visual de papel rasgado (apenas para tela) */}
+        <div
+          className="torn-effect absolute bottom-0 left-0 right-0 h-3 bg-repeat-x no-print"
+          style={{
+            backgroundImage: `radial-gradient(circle at 50% 0, rgba(0,0,0,0.1) 0px, rgba(0,0,0,0.1) 1.5px, transparent 1.5px), radial-gradient(circle at 50% 100%, #ffffff 0px, #ffffff 1.5px, transparent 1.5px)`,
+            backgroundSize: `6px 3px`,
+            backgroundPosition: '0 -1.5px, 0 100%',
+          }}
+        />
+      </Card>
+    );
+  }
+
   return (
     <Card
       className="receipt p-4 font-sans shadow-lg transition-all relative overflow-hidden bg-white text-black text-center border-none"

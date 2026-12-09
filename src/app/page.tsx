@@ -14,7 +14,7 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/
 import { ExchangeSeal, type ExchangeOrigin } from '@/components/exchange-seal';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SurveyInviteCoupon } from '@/components/survey-invite-coupon';
-import { NatalCampaignCoupon } from '@/components/natal-campaign-coupon';
+import { NatalCampaignCoupon, type NatalCampaignVariant } from '@/components/natal-campaign-coupon';
 import { useToast } from '@/hooks/use-toast';
 import { STORE_CODES, getBrandFromStoreCode } from '@/data/stores';
 
@@ -68,6 +68,7 @@ export default function Home() {
   const [isSameThemeAllMonth, setIsSameThemeAllMonth] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>("exchange_seal");
   const [exchangeOrigin, setExchangeOrigin] = useState<ExchangeOrigin>('ADD PICKUP');
+  const [natalVariant, setNatalVariant] = useState<NatalCampaignVariant>('v1');
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
   const derivedStoreCode = useMemo(() => {
@@ -525,18 +526,45 @@ export default function Home() {
             )}
 
             {viewMode === 'natal_campaign' && (
-              <Card className="shadow-sm border-none ring-1 ring-gray-200 bg-zinc-900/5">
-                <CardContent className="pt-4 px-5 pb-5">
-                  <div className="bg-white rounded-2xl p-5 border border-zinc-200 text-zinc-800">
-                    <p className="font-bold flex items-center gap-2 mb-3 text-zinc-900">
-                      <Gift className="h-5 w-5" />
-                      Campanha &quot;A Magia do Natal o Ano Todo&quot;
-                    </p>
-                    <ul className="space-y-2 text-sm font-medium leading-tight list-disc pl-5 text-zinc-600">
-                      <li>Versão em <b>preto e branco (80mm)</b> otimizada para impressão direta na impressora térmica.</li>
-                      <li><b>Mecânica:</b> compras a partir de R$ 199,99 com CPF na nota = 1 Número da Sorte (limite de 3/CPF).</li>
-                      <li><b>Período:</b> compras e cadastros de 05/12/2026 a 24/12/2026. Sorteio em 30/12/2026.</li>
-                      <li><b>QR Code:</b> redireciona para <span className="font-semibold text-zinc-800">www.gruporihappy.com.br/natalrihappy</span>.</li>
+              <Card className="shadow-none border border-zinc-200/60 bg-white/60 backdrop-blur-xl rounded-2xl">
+                <CardHeader className="border-b border-zinc-100 pb-4 pt-5 px-5">
+                  <CardTitle className="text-base font-bold flex items-center gap-2 text-zinc-800">
+                    <Gift className="h-4 w-4" />
+                    Campanha de Natal
+                  </CardTitle>
+                  <CardDescription className="text-zinc-500 text-xs">
+                    Escolha o modelo para impressão térmica (80mm P&amp;B).
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4 pt-4 px-5 pb-5">
+                  <div className="space-y-2">
+                    <Label className="text-zinc-700 font-semibold text-xs">Versão do Cupom</Label>
+                    <div className="grid grid-cols-2 gap-3">
+                      {([
+                        { id: 'v1', title: 'Versão 1', desc: 'Completa (com moldura e regulamento)' },
+                        { id: 'v2', title: 'Versão 2', desc: 'Compacta (mais curta, sem excessos)' },
+                      ] as const).map((opt) => (
+                        <button
+                          key={opt.id}
+                          onClick={() => setNatalVariant(opt.id)}
+                          className={`py-3 px-4 rounded-xl text-left border-2 transition-all ${
+                            natalVariant === opt.id
+                              ? 'border-[#E10098] bg-[#E10098]/10 text-[#E10098]'
+                              : 'border-zinc-200 text-zinc-600 hover:border-zinc-300 bg-white/50'
+                          }`}
+                        >
+                          <p className="text-sm font-bold leading-tight">{opt.title}</p>
+                          <p className="text-[11px] font-medium opacity-80 mt-0.5 leading-snug">{opt.desc}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="bg-zinc-50 rounded-xl p-4 border border-zinc-200/70 text-zinc-700">
+                    <ul className="space-y-1.5 text-xs font-medium leading-snug list-disc pl-4">
+                      <li><b>Mecânica:</b> compras a partir de R$ 199,99 com CPF na nota = 1 Número da Sorte (máx. 3/CPF).</li>
+                      <li><b>Período:</b> 05/12/2026 a 24/12/2026 • Sorteio em 30/12/2026.</li>
+                      <li><b>QR Code:</b> www.gruporihappy.com.br/natalrihappy</li>
                     </ul>
                   </div>
                 </CardContent>
@@ -587,26 +615,7 @@ export default function Home() {
           {/* RIGHT COLUMN — Preview + Ações de Impressão */}
           <div className="flex flex-col items-center justify-start gap-4 w-full pb-4">
             <div id="print-container" className="w-full overflow-x-auto no-scrollbar origin-top scale-[0.85] sm:scale-100 flex justify-center shrink-0 py-2 relative">
-              {viewMode === 'natal_campaign' && (
-              <Card className="shadow-sm border-none ring-1 ring-gray-200 bg-zinc-900/5">
-                <CardContent className="pt-4 px-5 pb-5">
-                  <div className="bg-white rounded-2xl p-5 border border-zinc-200 text-zinc-800">
-                    <p className="font-bold flex items-center gap-2 mb-3 text-zinc-900">
-                      <Gift className="h-5 w-5" />
-                      Campanha &quot;A Magia do Natal o Ano Todo&quot;
-                    </p>
-                    <ul className="space-y-2 text-sm font-medium leading-tight list-disc pl-5 text-zinc-600">
-                      <li>Versão em <b>preto e branco (80mm)</b> otimizada para impressão direta na impressora térmica.</li>
-                      <li><b>Mecânica:</b> compras a partir de R$ 199,99 com CPF na nota = 1 Número da Sorte (limite de 3/CPF).</li>
-                      <li><b>Período:</b> compras e cadastros de 05/12/2026 a 24/12/2026. Sorteio em 30/12/2026.</li>
-                      <li><b>QR Code:</b> redireciona para <span className="font-semibold text-zinc-800">www.gruporihappy.com.br/natalrihappy</span>.</li>
-                    </ul>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {viewMode === 'exchange_seal' && (
+              {viewMode === 'exchange_seal' && (
                 <style>{`
                   @media print {
                     @page {
@@ -649,7 +658,7 @@ export default function Home() {
                 ) : viewMode === 'discount' ? (
                   <DiscountCoupon storeName={storeName} brand={brand || 'ri_happy'} />
                 ) : viewMode === 'natal_campaign' ? (
-                  <NatalCampaignCoupon storeName={storeName} />
+                  <NatalCampaignCoupon storeName={storeName} variant={natalVariant} />
                 ) : viewMode === 'survey_invite' ? (
                   <SurveyInviteCoupon
                     storeCode={derivedStoreCode}
