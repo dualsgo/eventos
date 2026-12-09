@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerador de Selos e Cupons</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --border: #e4e4e7;
+      --text: #18181b;
+      --muted: #71717a;
+      --accent: #E10098;
+      --accent-soft: rgba(225, 0, 152, 0.1);
+      --dark: #18181b;
+      --dark-hover: #27272a;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app-wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 16px 32px;
+      display: grid;
+      grid-template-columns: 1fr 440px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .app-wrap {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .col-left {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .col-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 16px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 6px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    @media (max-width: 600px) {
+      .tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 11px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: #f4f4f5;
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--dark);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid #f4f4f5;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-desc {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .card-body {
+      padding: 16px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Form elements */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .grid-store-events {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-store-events {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #3f3f46;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(225, 0, 152, 0.15);
+    }
+
+    .input:disabled, .select:disabled, .textarea:disabled {
+      opacity: 0.55;
+      background: #f4f4f5;
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    /* Option buttons */
+    .option-btn {
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: #52525b;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover {
+      border-color: #d4d4d8;
+    }
+
+    .option-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .option-btn.left {
+      text-align: left;
+    }
+
+    .option-btn .sub {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.8;
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+
+    /* Info boxes */
+    .info-box {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 12.5px;
+      color: #3f3f46;
+      line-height: 1.45;
+    }
+
+    .info-box.pink {
+      background: rgba(225, 0, 152, 0.05);
+      border-color: rgba(225, 0, 152, 0.15);
+      color: var(--accent);
+    }
+
+    .info-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .info-box li {
+      margin-bottom: 6px;
+    }
+
+    .info-box li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Switch / Checkbox row */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #fefce8;
+      border: 1px solid #fef08a;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #854d0e;
+      cursor: pointer;
+    }
+
+    .switch-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: #ca8a04;
+      cursor: pointer;
+    }
+
+    /* Events Accordion */
+    .event-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .event-item.inactive {
+      border-style: dashed;
+      background: #fafafa;
+      opacity: 0.72;
+    }
+
+    .event-head {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .event-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #d4d4d8;
+      flex-shrink: 0;
+    }
+
+    .dot.active {
+      background: #10b981;
+      box-shadow: 0 0 6px rgba(16, 185, 129, 0.5);
+    }
+
+    .event-body {
+      border-top: 1px solid #f4f4f5;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-add {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: 2px dashed #d4d4d8;
+      background: transparent;
+      color: #52525b;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-add:hover {
+      background: #f4f4f5;
+      color: var(--text);
+    }
+
+    .btn-danger {
+      border: none;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .radio-row {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .radio-row label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* Preview Area */
+    .preview-stage {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      position: relative;
+      padding: 8px 0;
+      overflow-x: auto;
+    }
+
+    .overlay-lock {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(3px);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      border-radius: 12px;
+    }
+
+    .overlay-lock-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 16px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      background: var(--dark);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--dark-hover);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn-primary:disabled {
+      background: #e4e4e7;
+      color: #a1a1aa;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* ===================== PRINT / CAPTURE TARGETS ===================== */
+    #capture-target {
+      background: #ffffff;
+      color: #000000;
+      flex-shrink: 0;
+    }
+
+    /* Selo Troca 102mm x 48mm */
+    .seal-sheet {
+      display: flex;
+      width: 102mm;
+      height: 48mm;
+      background: #ffffff;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+    }
+
+    .seal-label {
+      width: 34mm;
+      height: 48mm;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      color: #000000;
+      text-align: center;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+
+    .seal-logo-space {
+      height: 5mm;
+    }
+
+    .seal-mid {
+      height: 20mm;
+      padding-top: 3mm;
+      padding-left: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .seal-store {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.25;
+      font-weight: 400;
+    }
+
+    .seal-title {
+      margin: 8px 0 0;
+      font-size: 18px;
+      line-height: 1;
+      letter-spacing: -0.05em;
+      text-transform: uppercase;
+      font-weight: 400;
+    }
+
+    .seal-band {
+      height: 8mm;
+      background: #000000;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .seal-band span {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      line-height: 1;
+    }
+
+    .seal-policy-space {
+      height: 5mm;
+    }
+
+    .seal-date-wrap {
+      height: 10mm;
+      position: relative;
+      width: 100%;
+    }
+
+    .seal-date {
+      position: absolute;
+      left: 14mm;
+      bottom: 1mm;
+      margin: 0;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    /* 80mm Receipt Base (302px) */
+    .receipt {
+      width: 302px;
+      min-height: 113px;
+      background: #ffffff;
+      color: #000000;
+      padding: 16px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .receipt-mono {
+      font-family: monospace;
+    }
+
+    .receipt-sans {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .sep {
+      font-size: 12px;
+      margin: 8px 0;
+      letter-spacing: -0.05em;
+      opacity: 0.3;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .solid-line {
+      width: 100%;
+      height: 1px;
+      background: #000000;
+      margin: 10px 0;
+    }
+
+    .qr-box {
+      display: inline-block;
+      background: #ffffff;
+      line-height: 0;
+    }
+
+    .qr-box img, .qr-box canvas {
+      display: block;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #18181b;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      z-index: 999;
+      display: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- LEFT COLUMN -->
+    <div class="col-left">
+      <!-- Navigation Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="exchange_seal">Selo Troca</button>
+        <button class="tab-btn" data-tab="events">Eventos</button>
+        <button class="tab-btn" data-tab="discount">Cupom 10%</button>
+        <button class="tab-btn" data-tab="natal_campaign">Natal</button>
+      </div>
+
+      <!-- Store Identification Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Identificação da Loja</h2>
+          <p class="card-desc">Selecione o número da filial.</p>
+        </div>
+        <div class="card-body">
+          <div id="store-grid" class="field">
+            <div class="field">
+              <label class="label" for="storeCode">Número da Loja</label>
+              <select id="storeCode" class="select"></select>
+              <input id="customStore" class="input hidden" placeholder="Ex: 1187" maxlength="4" />
+            </div>
+            <div id="brand-field" class="field hidden">
+              <label class="label" for="brandSelect">Rede</label>
+              <select id="brandSelect" class="select">
+                <option value="">Selecione a Rede</option>
+                <option value="ri_happy">Ri Happy</option>
+                <option value="pb_kids">PB Kids</option>
+              </select>
+            </div>
+          </div>
+          <div id="whatsapp-field" class="field hidden">
+            <label class="label" for="whatsappInput">WhatsApp da Loja</label>
+            <input id="whatsappInput" class="input" placeholder="(21) 99999-8888" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Selo Troca -->
+      <div id="panel-exchange_seal" class="card">
+        <div class="card-header">
+          <h2 class="card-title">Configurar Selo Troca</h2>
+          <p class="card-desc">Selecione a origem da troca (formato 102mm × 48mm).</p>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <span class="label">Origem</span>
+            <div id="origin-buttons" class="grid-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Eventos -->
+      <div id="panel-events" class="card hidden">
+        <div class="card-header">
+          <h2 class="card-title">Gerenciar Eventos</h2>
+          <p class="card-desc">Adicione até 4 eventos. Apenas os ativos serão gerados no cupom (80mm).</p>
+        </div>
+        <div class="card-body">
+          <label id="same-theme-wrap" class="switch-row hidden">
+            <input type="checkbox" id="sameThemeCheck" />
+            <span>Unificar todos os sábados em um único bloco temático</span>
+          </label>
+          <div id="events-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+          <button id="addEventBtn" class="btn-add">+ Adicionar Novo Evento</button>
+        </div>
+      </div>
+
+      <!-- Panel: Cupom 10% -->
+      <div id="panel-discount" class="card hidden">
+        <div class="card-body">
+          <div class="info-box pink">
+            <strong>Boas Práticas</strong>
+            <ul>
+              <li>Avise o cliente sobre o desconto assim que identificar que se trata de uma retirada de pedido online.</li>
+              <li>Se possível, verifique o produto que está sendo retirado antes de buscá-lo no estoque para oferecer um complemento.</li>
+              <li>Grampeie o cupom na frente do termo de retirada para o cliente visualizar enquanto assina.</li>
+              <li>Reforce que o benefício é exclusivo e imediato, válido apenas para o momento.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Campanha de Natal -->
+      <div id="panel-natal_campaign" class="card hidden">
+        <div class="card-header">
+          <h2 class="card-title">Campanha de Natal</h2>
+          <p class="card-desc">Escolha o modelo para impressão térmica (80mm P&amp;B).</p>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <span class="label">Versão do Cupom</span>
+            <div class="grid-2">
+              <button class="option-btn left active" data-natal="v1">
+                Versão 1
+                <span class="sub">Completa (com regulamento detalhado)</span>
+              </button>
+              <button class="option-btn left" data-natal="v2">
+                Versão 2
+                <span class="sub">Compacta (mais curta, sem excessos)</span>
+              </button>
+            </div>
+          </div>
+          <div class="info-box">
+            <ul>
+              <li><strong>Mecânica:</strong> compras a partir de R$ 199,99 (valor pago após descontos) com CPF na nota = 1 Nº da Sorte/cupom (não cumulativo por valor; máx. 3/CPF).</li>
+              <li><strong>Obrigatório:</strong> cadastrar o cupom no hotsite com o <strong>mesmo CPF da nota</strong> e guardar o documento fiscal.</li>
+              <li><strong>Período:</strong> compras/cadastros de 05/12 a 24/12/2026 (23h59 Brasília) • Sorteio Loteria Federal 30/12/2026 • Apuração 04/01/2027.</li>
+              <li><strong>Link / QR Code:</strong> <span id="natal-info-url">www.gruporihappy.com.br/natalrihappy</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="col-right">
+      <div class="preview-stage">
+        <div id="lock-overlay" class="overlay-lock">
+          <div class="overlay-lock-icon">i</div>
+          <strong style="font-size:15px;margin-bottom:4px;">Atenção!</strong>
+          <span style="font-size:13px;color:#71717a;">Por favor, selecione o <b>número da loja</b> para habilitar o download.</span>
+        </div>
+        <div id="capture-target"></div>
+      </div>
+
+      <button id="downloadPdfBtn" class="btn-primary" disabled>Baixar Selo (PDF)</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const MAX_EVENTS = 4;
+    const SUPER_EVENTOS_URL = "https://www.rihappy.com.br/super-eventos?utmi_cp=super_eventos&utmi_p=home_ri_happy&utmi_pc=button";
+
+    let STORE_CODES = [
+      "1002","1004","1008","1009","1010","1011","1012","1013","1014","1015",
+      "1016","1017","1018","1019","1020","1021","1023","1024","1025","1026",
+      "1027","1028","1030","1031","1032","1033","1035","1037","1038","1041",
+      "1042","1043","1044","1045","1046","1047","1048","1049","1050","1051",
+      "1052","1053","1054","1055","1057","1058","1060","1061","1062","1063",
+      "1064","1065","1066","1067","1068","1069","1070","1071","1072","1075",
+      "1078","1079","1080","1081","1082","1084","1085","1086","1087","1088",
+      "1089","1090","1091","1092","1093","1094","1095","1096","1098","1100",
+      "1101","1102","1104","1105","1106","1110","1111","1113","1114","1115",
+      "1116","1118","1119","1121","1122","1126","1129","1130","1131","1133",
+      "1134","1137","1138","1139","1140","1141","1142","1147","1151","1152",
+      "1154","1158","1163","1167","1169","1171","1172","1173","1176","1177",
+      "1186","1187","1191","1193","1196","1197","1200","1202","1204","1205",
+      "1206","1207","1208","1209","1214","1215","1216","1224","1230","1232",
+      "1238","1239","1241","1244","1250","1281","1282","1290","1300","1301",
+      "1302","1303","1304","1305","1334","1335","1337","1338","1340","1341",
+      "1342","1343","1345","1349","9001","9005","9006","9007","9009","9011",
+      "9012","9014","9016","9021","9023","9024","9025","9026","9027","9029",
+      "9031","9035","9040","9044","9054","9055","9058","9060","9061","9064",
+      "9071","9072","9073","9075","9076","9078","9082","9083","9084","9086",
+      "9087","9088","9089","9090","9092","9093","9094"
+    ];
+
+    const CAMPAIGN_CONFIG = {
+      ri_happy: {
+        brandUpper: "RI HAPPY",
+        brandTitle: "Ri Happy",
+        siteHost: "rihappy.com.br",
+        qrUrl: "http://www.gruporihappy.com.br/natalrihappy",
+        displayUrl: "www.gruporihappy.com.br/natalrihappy"
+      },
+      pb_kids: {
+        brandUpper: "PB KIDS",
+        brandTitle: "PB Kids",
+        siteHost: "pbkids.com.br",
+        qrUrl: "https://natal.gruporihappy.com.br/natalpbkids/",
+        displayUrl: "natal.gruporihappy.com.br/natalpbkids"
+      }
+    };
+
+    const PREDEFINED_EVENTS = {
+      happy_sabado: {
+        label: "Happy Sábado (Evento temático de sábado)",
+        title: "Happy Sábado - ",
+        description: "Venha celebrar com a gente! Brincadeiras, atividades e muita diversão para toda a família.",
+        startTime: "14:00",
+        endTime: "20:00",
+        timeFormat: "range",
+        dayOfWeek: 6
+      },
+      pokemon: {
+        label: "Troca de cartas POKEMON (Evento de sexta)",
+        title: "Troca de cartas POKEMON",
+        description: "Venha aumentar a sua coleção de cards com outros Mestres Pokemon.",
+        startTime: "14:00",
+        endTime: "20:00",
+        timeFormat: "range",
+        dayOfWeek: 5
+      },
+      uno_beyblade: {
+        label: "UNO e Beyblade (Evento de sexta)",
+        title: "Partidas de UNO e Arena Beyblade",
+        description: "Competição entre amigos e familiares.",
+        startTime: "14:00",
+        endTime: "20:00",
+        timeFormat: "range",
+        dayOfWeek: 5
+      },
+      hotwheels: {
+        label: "Abertura de caixas Hot Wheels (Evento de sexta)",
+        title: "Abertura de caixas Hot Wheels",
+        description: "O momento mais esperado pelos colecionadores.",
+        startTime: "19:00",
+        endTime: "",
+        timeFormat: "from",
+        dayOfWeek: 5
+      },
+      outro: {
+        label: "Outro (Preenchimento manual)",
+        title: "",
+        description: "",
+        startTime: "14:00",
+        endTime: "20:00",
+        timeFormat: "range",
+        dayOfWeek: null
+      }
+    };
+
+    const state = {
+      viewMode: "exchange_seal",
+      storeCode: "",
+      customStore: "",
+      brand: "",
+      whatsapp: "",
+      exchangeOrigin: "ADD PICKUP",
+      natalVariant: "v1",
+      isSameThemeAllMonth: false,
+      openEventId: null,
+      events: [
+        {
+          id: "evt_1",
+          title: "Exemplo de Evento",
+          subtitle: "",
+          date: new Date().toISOString().split("T")[0],
+          startTime: "14:00",
+          endTime: "18:00",
+          description: "Uma breve descrição do evento que será impresso no papel térmico.",
+          predefinedEvent: "outro",
+          brand: "ri_happy",
+          isActive: true,
+          timeFormat: "range"
+        }
+      ]
+    };
+
+    function getBrandFromStoreCode(code) {
+      return (code || "").trim().startsWith("90") ? "pb_kids" : "ri_happy";
+    }
+
+    function getDerivedStoreCode() {
+      if (state.storeCode === "OUTRA") {
+        const m = (state.customStore || "").match(/^(\d{4})/);
+        return m ? m[1] : (state.customStore || "").trim();
+      }
+      return state.storeCode;
+    }
+
+    function getStoreName() {
+      const code = getDerivedStoreCode();
+      return code ? "LOJA " + code : "";
+    }
+
+    function isPrintEnabled() {
+      const hasStore = state.storeCode === "OUTRA" ? !!state.customStore.trim() : !!state.storeCode;
+      if (state.viewMode === "events") return hasStore && !!state.brand;
+      return hasStore;
+    }
+
+    function formatWhatsapp(val) {
+      let v = (val || "").replace(/\D/g, "").substring(0, 11);
+      if (!v) return "";
+      if (v.length <= 2) return "(" + v;
+      if (v.length <= 6) return "(" + v.slice(0, 2) + ") " + v.slice(2);
+      if (v.length <= 10) return "(" + v.slice(0, 2) + ") " + v.slice(2, 6) + "-" + v.slice(6);
+      return "(" + v.slice(0, 2) + ") " + v.slice(2, 7) + "-" + v.slice(7);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getUpcomingDates(dayOfWeek, count) {
+      const dates = [];
+      const now = new Date();
+      const result = new Date(now);
+      result.setDate(now.getDate() + ((dayOfWeek + (7 - now.getDay())) % 7));
+      if (result.getDate() === now.getDate()) result.setDate(result.getDate() + 7);
+      for (let i = 0; i < count; i++) {
+        dates.push(result.toISOString().split("T")[0]);
+        result.setDate(result.getDate() + 7);
+      }
+      return dates;
+    }
+
+    function formatDateWithWeekday(dateStr) {
+      if (!dateStr) return "";
+      try {
+        const d = new Date(dateStr + "T00:00:00");
+        const wd = d.toLocaleDateString("pt-BR", { weekday: "long" });
+        const f = d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+        const cap = wd.charAt(0).toUpperCase() + wd.slice(1);
+        return cap.split("-")[0] + ", " + f;
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function formatTimeRange(startTime, endTime) {
+      const fmt = (t) => {
+        if (!t) return "";
+        const parts = t.split(":");
+        return parts[1] === "00" ? parts[0] + "h" : parts[0] + "h" + parts[1];
+      };
+      if (startTime && !endTime) return "A partir das " + fmt(startTime);
+      if (startTime && endTime) return "Das " + fmt(startTime) + " às " + fmt(endTime);
+      return "";
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.style.display = "none"; }, 3500);
+    }
+
+    // Persistence (Google Apps Script UserProperties + localStorage fallback)
+    let saveTimer = null;
+    function persistState() {
+      const payload = {
+        storeCode: state.storeCode,
+        customStore: state.customStore,
+        brand: state.brand,
+        whatsapp: state.whatsapp,
+        events: state.events
+      };
+      const json = JSON.stringify(payload);
+      try { localStorage.setItem("eventPrinter.gasState", json); } catch (e) {}
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          google.script.run.saveUserState(json);
+        }, 500);
+      }
+    }
+
+    function applySavedState(saved) {
+      if (!saved) return;
+      if (saved.storeCode) {
+        state.storeCode = saved.storeCode;
+        if (saved.storeCode !== "OUTRA") state.brand = getBrandFromStoreCode(saved.storeCode);
+      }
+      if (saved.customStore) state.customStore = saved.customStore;
+      if (saved.brand) state.brand = saved.brand;
+      if (saved.whatsapp) state.whatsapp = saved.whatsapp;
+      if (Array.isArray(saved.events) && saved.events.length > 0) state.events = saved.events;
+      syncInputsFromState();
+      renderAll();
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem("eventPrinter.gasState");
+        if (raw) applySavedState(JSON.parse(raw));
+      } catch (e) {}
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler((res) => { if (res) applySavedState(res); })
+          .getUserState();
+      }
+    }
+
+    function populateStoreSelect() {
+      const sel = document.getElementById("storeCode");
+      sel.innerHTML = '<option value="">Selecione o número da loja</option>';
+      STORE_CODES.forEach((code) => {
+        const opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = "Loja " + code;
+        sel.appendChild(opt);
+      });
+      const other = document.createElement("option");
+      other.value = "OUTRA";
+      other.textContent = "OUTRA (Digitar número)";
+      sel.appendChild(other);
+    }
+
+    function syncInputsFromState() {
+      document.getElementById("storeCode").value = state.storeCode;
+      const customEl = document.getElementById("customStore");
+      customEl.value = state.customStore;
+      customEl.classList.toggle("hidden", state.storeCode !== "OUTRA");
+      document.getElementById("brandSelect").value = state.brand;
+      document.getElementById("whatsappInput").value = state.whatsapp;
+    }
+
+    function renderOriginButtons() {
+      const wrap = document.getElementById("origin-buttons");
+      const isPb = getBrandFromStoreCode(getDerivedStoreCode()) === "pb_kids";
+      const origins = [
+        { id: "ADD PICKUP", label: "Adicional Pickup" },
+        { id: "Site", label: "Site" },
+        { id: "DLVR", label: "Delivery" },
+        { id: "CEHF", label: isPb ? "Campanha Esquenta Best Friday" : "Campanha Esquenta Happy Friday" }
+      ];
+      wrap.innerHTML = origins.map((o) =>
+        `<button class="option-btn ${state.exchangeOrigin === o.id ? "active" : ""}" data-origin="${o.id}">${o.label}</button>`
+      ).join("");
+      wrap.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.exchangeOrigin = btn.dataset.origin;
+          renderOriginButtons();
+          renderPreview();
+        });
+      });
+    }
+
+    function renderEventsEditor() {
+      const hasHappySabado = state.events.some((e) => e.predefinedEvent === "happy_sabado");
+      document.getElementById("same-theme-wrap").classList.toggle("hidden", !hasHappySabado);
+      document.getElementById("sameThemeCheck").checked = state.isSameThemeAllMonth;
+      document.getElementById("addEventBtn").classList.toggle("hidden", state.events.length >= MAX_EVENTS);
+
+      const firstHappyId = (state.events.find((e) => e.predefinedEvent === "happy_sabado") || {}).id;
+      const list = document.getElementById("events-list");
+      list.innerHTML = "";
+
+      state.events.forEach((ev) => {
+        const isOpen = state.openEventId === ev.id;
+        const isUnifiedLocked = state.isSameThemeAllMonth && ev.predefinedEvent === "happy_sabado" && ev.id !== firstHappyId;
+        const item = document.createElement("div");
+        item.className = "event-item" + (ev.isActive ? "" : " inactive");
+
+        const head = document.createElement("button");
+        head.type = "button";
+        head.className = "event-head";
+        head.innerHTML = `
+          <div class="event-head-left">
+            <span class="dot ${ev.isActive ? "active" : ""}"></span>
+            <div>
+              <div style="font-size:13px;font-weight:700;">${escapeHtml(ev.title || "Novo Evento")}</div>
+              <div style="font-size:11px;color:#71717a;text-transform:uppercase;">${ev.brand === "pb_kids" ? "PB Kids" : "Ri Happy"}</div>
+            </div>
+          </div>
+          <span style="font-size:12px;color:#71717a;">${isOpen ? "▲" : "▼"}</span>
+        `;
+        head.addEventListener("click", () => {
+          state.openEventId = isOpen ? null : ev.id;
+          renderEventsEditor();
+        });
+        item.appendChild(head);
+
+        if (isOpen) {
+          const body = document.createElement("div");
+          body.className = "event-body";
+
+          const predefinedOptions = Object.keys(PREDEFINED_EVENTS).map((k) =>
+            `<option value="${k}" ${ev.predefinedEvent === k ? "selected" : ""}>${PREDEFINED_EVENTS[k].label}</option>`
+          ).join("");
+
+          const isHappy = ev.predefinedEvent === "happy_sabado";
+          const pred = PREDEFINED_EVENTS[ev.predefinedEvent] || PREDEFINED_EVENTS.outro;
+          const suggested = pred.dayOfWeek !== null ? getUpcomingDates(pred.dayOfWeek, 5) : [];
+
+          body.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;">
+                <input type="checkbox" class="ev-active" ${ev.isActive ? "checked" : ""} /> Evento Ativo
+              </label>
+              ${state.events.length > 1 ? '<button type="button" class="btn-danger ev-remove">Remover</button>' : ""}
+            </div>
+            ${isUnifiedLocked ? '<div class="info-box" style="background:#fffbeb;border-color:#fde68a;color:#92400e;">Este evento está unificado no tema do mês definido no primeiro Happy Sábado.</div>' : ""}
+            <div style="${isUnifiedLocked ? "opacity:0.5;pointer-events:none;" : ""}display:flex;flex-direction:column;gap:10px;">
+              <div class="field">
+                <label class="label">Evento Predefinido</label>
+                <select class="select ev-predefined">${predefinedOptions}</select>
+              </div>
+              ${isHappy ? `
+                <div class="field">
+                  <label class="label">Subtítulo do Happy Sábado</label>
+                  <input class="input ev-subtitle" value="${escapeHtml(ev.subtitle)}" placeholder="Ex: Oficina de Slime" />
+                </div>
+              ` : `
+                <div class="field">
+                  <label class="label">Título do Evento</label>
+                  <input class="input ev-title" value="${escapeHtml(ev.title)}" ${ev.predefinedEvent !== "outro" ? "disabled" : ""} placeholder="Ex: Lançamento do Novo Brinquedo" />
+                </div>
+              `}
+              <div class="field">
+                <label class="label">Data</label>
+                <input type="date" class="input ev-date" value="${escapeHtml(ev.date)}" />
+                ${suggested.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">${suggested.map((d) => {
+                  const p = d.split("-");
+                  return `<button type="button" class="ev-quick-date" data-date="${d}" style="border:1px solid #d4d4d8;background:${ev.date === d ? "#18181b" : "#fff"};color:${ev.date === d ? "#fff" : "#3f3f46"};border-radius:8px;padding:4px 8px;font-size:11px;cursor:pointer;">${p[2]}/${p[1]}</button>`;
+                }).join("")}</div>` : ""}
+              </div>
+              <div class="field">
+                <label class="label">Formato do Horário</label>
+                <div class="radio-row">
+                  <label><input type="radio" name="tf_${ev.id}" value="range" ${ev.timeFormat !== "from" ? "checked" : ""} /> Intervalo</label>
+                  <label><input type="radio" name="tf_${ev.id}" value="from" ${ev.timeFormat === "from" ? "checked" : ""} /> A partir de</label>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label class="label">${ev.timeFormat === "from" ? "Horário" : "Início"}</label>
+                  <input type="time" class="input ev-start" value="${escapeHtml(ev.startTime)}" />
+                </div>
+                ${ev.timeFormat !== "from" ? `
+                  <div class="field">
+                    <label class="label">Fim</label>
+                    <input type="time" class="input ev-end" value="${escapeHtml(ev.endTime)}" />
+                  </div>
+                ` : ""}
+              </div>
+              <div class="field">
+                <label class="label">Descrição</label>
+                <textarea class="textarea ev-desc" rows="3" placeholder="Descreva brevemente os detalhes do evento...">${escapeHtml(ev.description)}</textarea>
+              </div>
+            </div>
+          `;
+
+          body.querySelector(".ev-active").addEventListener("change", (e) => {
+            ev.isActive = e.target.checked;
+            persistState();
+            renderEventsEditor();
+            renderPreview();
+          });
+          const rmBtn = body.querySelector(".ev-remove");
+          if (rmBtn) {
+            rmBtn.addEventListener("click", () => {
+              state.events = state.events.filter((x) => x.id !== ev.id);
+              persistState();
+              renderEventsEditor();
+              renderPreview();
+            });
+          }
+          body.querySelector(".ev-predefined").addEventListener("change", (e) => {
+            const key = e.target.value;
+            const p = PREDEFINED_EVENTS[key] || PREDEFINED_EVENTS.outro;
+            ev.predefinedEvent = key;
+            ev.subtitle = key === "happy_sabado" ? (ev.subtitle || "") : "";
+            ev.title = key === "happy_sabado" ? p.title + ev.subtitle : p.title;
+            ev.description = p.description;
+            ev.startTime = p.startTime;
+            ev.endTime = p.endTime;
+            ev.timeFormat = p.timeFormat;
+            ev.date = p.dayOfWeek !== null ? getUpcomingDates(p.dayOfWeek, 1)[0] : new Date().toISOString().split("T")[0];
+            persistState();
+            renderEventsEditor();
+            renderPreview();
+          });
+          const subEl = body.querySelector(".ev-subtitle");
+          if (subEl) {
+            subEl.addEventListener("input", (e) => {
+              ev.subtitle = e.target.value;
+              ev.title = "Happy Sábado - " + ev.subtitle;
+              persistState();
+              renderPreview();
+            });
+          }
+          const titleEl = body.querySelector(".ev-title");
+          if (titleEl) {
+            titleEl.addEventListener("input", (e) => {
+              ev.title = e.target.value;
+              persistState();
+              renderPreview();
+            });
+          }
+          body.querySelector(".ev-date").addEventListener("change", (e) => {
+            ev.date = e.target.value;
+            persistState();
+            renderPreview();
+          });
+          body.querySelectorAll(".ev-quick-date").forEach((b) => {
+            b.addEventListener("click", () => {
+              ev.date = b.dataset.date;
+              persistState();
+              renderEventsEditor();
+              renderPreview();
+            });
+          });
+          body.querySelectorAll('input[name="tf_' + ev.id + '"]').forEach((r) => {
+            r.addEventListener("change", (e) => {
+              ev.timeFormat = e.target.value;
+              if (ev.timeFormat === "from") ev.endTime = "";
+              persistState();
+              renderEventsEditor();
+              renderPreview();
+            });
+          });
+          body.querySelector(".ev-start").addEventListener("change", (e) => {
+            ev.startTime = e.target.value;
+            persistState();
+            renderPreview();
+          });
+          const endEl = body.querySelector(".ev-end");
+          if (endEl) {
+            endEl.addEventListener("change", (e) => {
+              ev.endTime = e.target.value;
+              persistState();
+              renderPreview();
+            });
+          }
+          body.querySelector(".ev-desc").addEventListener("input", (e) => {
+            ev.description = e.target.value;
+            persistState();
+            renderPreview();
+          });
+
+          item.appendChild(body);
+        }
+
+        list.appendChild(item);
+      });
+    }
+
+    function getEnhancedEvents() {
+      const active = state.events.filter((e) => e.isActive);
+      const sorted = [...active].sort((a, b) => {
+        const dA = new Date((a.date || "2000-01-01") + "T" + (a.startTime || "00:00"));
+        const dB = new Date((b.date || "2000-01-01") + "T" + (b.startTime || "00:00"));
+        return dA.getTime() - dB.getTime();
+      });
+      let monthName = "";
+      if (sorted.length > 0 && sorted[0].date) {
+        try {
+          monthName = new Date(sorted[0].date + "T00:00:00").toLocaleDateString("pt-BR", { month: "long" });
+        } catch (e) {}
+      }
+      const happySabados = sorted.filter((e) => e.predefinedEvent === "happy_sabado");
+      const others = sorted.filter((e) => e.predefinedEvent !== "happy_sabado");
+      if (state.isSameThemeAllMonth && happySabados.length > 0) {
+        const first = happySabados[0];
+        const unified = {
+          ...first,
+          id: "unified_happy_sabado",
+          title: "Happy Sábado - " + (first.subtitle || ""),
+          description: "Todo sábado de " + monthName + " é dia de festa na loja!\n" + (first.description || ""),
+          date: "",
+          startTime: "",
+          endTime: ""
+        };
+        return [...others, unified];
+      }
+      return sorted.map((e) => ({
+        ...e,
+        title: e.predefinedEvent === "happy_sabado" ? "Happy Sábado - " + (e.subtitle || "") : e.title
+      }));
+    }
+
+    function mountQrCode(containerId, text, size) {
+      const el = document.getElementById(containerId);
+      if (!el || typeof QRCode === "undefined") return;
+      el.innerHTML = "";
+      const temp = document.createElement("div");
+      new QRCode(temp, {
+        text: text,
+        width: size * 2,
+        height: size * 2,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      const srcCanvas = temp.querySelector("canvas");
+      if (srcCanvas) {
+        const outCanvas = document.createElement("canvas");
+        outCanvas.width = srcCanvas.width;
+        outCanvas.height = srcCanvas.height;
+        outCanvas.style.display = "block";
+        outCanvas.style.width = size + "px";
+        outCanvas.style.height = size + "px";
+        const ctx = outCanvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+        ctx.drawImage(srcCanvas, 0, 0);
+        el.appendChild(outCanvas);
+      }
+    }
+
+    function getLegalFooterText(brand) {
+      const cfg = CAMPAIGN_CONFIG[brand];
+      return `*Promoção "A Magia do Natal o Ano Todo" (Modalidade Assemelhada a Sorteio), para pessoas físicas maiores de 18 anos, residentes no Brasil. Compras e cadastros: 05/12/2026 (00h01) a 24/12/2026 (23h59, horário de Brasília; lojas físicas conforme horário de funcionamento). Compras a partir de R$ 199,99 (valor efetivamente pago, após descontos), com CPF na nota, nas lojas físicas participantes e site ${cfg.siteHost} = 1 Número da Sorte por cupom fiscal (não cumulativo por valor; limite de 3/CPF). Obrigatório cadastrar o cupom no hotsite com o mesmo CPF da nota e guardar o documento fiscal. Não participam compras com vale-presente/cartão-conteúdo, serviços, marketplace, itens de troca (necessário novo cupom fiscal elegível) ou compras canceladas/estornadas/devolvidas. Prêmio: 2 contemplados, cada um receberá 12 vales-compras (Happy Vale) mensais de R$ 1.000 (total R$ 12.000), não conversíveis em dinheiro, de uso exclusivo na bandeira ${cfg.brandTitle} (até 3 resgates por vale: 2 em loja física e 1 no site). Sorteio pela Loteria Federal em 30/12/2026; apuração em 04/01/2027 (divulgação do resultado em até 15 dias úteis após a apuração). Consulte o regulamento completo e as lojas participantes em ${cfg.displayUrl}. Imagens meramente ilustrativas. Certificado de Autorização SPA/ME nº 04.054968/2026.`;
+    }
+
+    function renderPreview() {
+      const target = document.getElementById("capture-target");
+      const code = getDerivedStoreCode();
+      const storeName = getStoreName();
+      const autoBrand = getBrandFromStoreCode(code);
+      const activeBrand = state.brand || autoBrand;
+      const enabled = isPrintEnabled();
+
+      document.getElementById("lock-overlay").classList.toggle("hidden", enabled);
+      const dlBtn = document.getElementById("downloadPdfBtn");
+      dlBtn.disabled = !enabled;
+      dlBtn.textContent = state.viewMode === "exchange_seal" ? "Baixar Selo (PDF)" : "Baixar PDF";
+
+      const natalUrlSpan = document.getElementById("natal-info-url");
+      if (natalUrlSpan) {
+        natalUrlSpan.textContent = autoBrand === "pb_kids"
+          ? "https://natal.gruporihappy.com.br/natalpbkids/"
+          : "www.gruporihappy.com.br/natalrihappy";
+      }
+
+      if (state.viewMode === "exchange_seal") {
+        const today = new Date().toLocaleDateString("pt-BR");
+        const originLabels = { "ADD PICKUP": "ADD PICKUP", "Site": "SITE", "DLVR": "DLVR", "CEHF": autoBrand === "pb_kids" ? "CEBF" : "CEHF" };
+        const bandText = originLabels[state.exchangeOrigin] || state.exchangeOrigin;
+        const single = `
+          <div class="seal-label">
+            <div class="seal-logo-space"></div>
+            <div class="seal-mid">
+              <p class="seal-store">Loja: ${escapeHtml(code)}</p>
+              <h1 class="seal-title">SELO TROCA</h1>
+            </div>
+            <div class="seal-band"><span>${escapeHtml(bandText)}</span></div>
+            <div class="seal-policy-space"></div>
+            <div class="seal-date-wrap"><p class="seal-date">${today}</p></div>
+          </div>
+        `;
+        target.innerHTML = `<div class="seal-sheet">${single}${single}${single}</div>`;
+        return;
+      }
+
+      if (state.viewMode === "discount") {
+        const brandLabel = activeBrand === "pb_kids" ? "PB KIDS" : "RI HAPPY";
+        target.innerHTML = `
+          <div class="receipt receipt-mono">
+            <div style="margin-bottom:16px;">
+              <h1 style="margin:0;font-size:14px;font-weight:700;line-height:1.25;letter-spacing:-0.025em;text-transform:uppercase;">${brandLabel} - ${escapeHtml(storeName || "LOJA")}</h1>
+            </div>
+            <div style="padding:8px 0;display:flex;flex-direction:column;align-items:center;">
+              <h2 style="margin:0 0 4px;font-size:14px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;">VOCÊ GANHOU!</h2>
+              <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;">
+                <span style="font-size:110px;font-weight:700;line-height:1;letter-spacing:-0.05em;">10%</span>
+                <span style="font-size:36px;font-weight:700;line-height:1.1;letter-spacing:0.2em;text-transform:uppercase;margin-top:-16px;">OFF</span>
+              </div>
+              <div style="margin-top:12px;">
+                <p style="margin:0 0 4px;font-size:12px;font-weight:700;line-height:1.25;text-transform:uppercase;">Válido para compra adicional</p>
+                <p style="margin:0 0 4px;font-size:12px;font-weight:700;line-height:1.25;text-transform:uppercase;">NA RETIRADA DO SEU PEDIDO</p>
+                <p style="margin:8px 0 0;font-size:11px;font-weight:700;font-style:italic;text-transform:uppercase;">Aproveite para completar a brincadeira!</p>
+              </div>
+            </div>
+            <div style="margin-top:12px;padding:8px 0;">
+              <p style="margin:0;font-size:16px;font-weight:700;text-transform:uppercase;letter-spacing:-0.05em;">ADICIONAL: ( ) SIM ( ) NÃO</p>
+            </div>
+            <div style="margin-top:16px;">
+              <p style="margin:0;font-size:9px;font-weight:700;line-height:1.25;text-transform:uppercase;">Consulte um de nossos atendentes.</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.viewMode === "events") {
+        const sep = "----------------------------------------";
+        const brandLabel = activeBrand === "pb_kids" ? "PB KIDS" : "RI HAPPY";
+        const enhanced = getEnhancedEvents();
+        const eventsHtml = enhanced.map((ev, idx) => {
+          const isUni = ev.id === "unified_happy_sabado";
+          const fDate = isUni ? "" : formatDateWithWeekday(ev.date);
+          const fTime = isUni ? "" : formatTimeRange(ev.startTime, ev.endTime);
+          return `
+            <div style="margin-bottom:${idx < enhanced.length - 1 ? "16px" : "0"};">
+              <h3 style="margin:0;font-size:16px;font-weight:700;line-height:1.3;text-transform:uppercase;word-break:break-word;">${escapeHtml(ev.title || "SEU EVENTO AQUI")}</h3>
+              ${(fDate || fTime) ? `<div class="sep" style="margin:4px 0;">${sep}</div><div style="font-size:12px;line-height:1.4;padding:0 4px;">${fDate ? `<div>${escapeHtml(fDate)}</div>` : ""}${fTime ? `<div>${escapeHtml(fTime)}</div>` : ""}</div>` : ""}
+              ${ev.description ? `<div class="sep" style="margin:4px 0;">${sep}</div><div style="font-size:12px;line-height:1.4;padding:0 4px;white-space:pre-wrap;word-break:break-word;">${escapeHtml(ev.description)}</div>` : ""}
+              ${idx < enhanced.length - 1 ? '<div style="border-bottom:1px dashed #000;opacity:0.15;margin-top:12px;"></div>' : ""}
+            </div>
+          `;
+        }).join("");
+
+        target.innerHTML = `
+          <div class="receipt receipt-mono">
+            <div style="margin-bottom:8px;">
+              <h1 style="margin:0;font-size:16px;font-weight:700;line-height:1.25;letter-spacing:-0.025em;text-transform:uppercase;">PRÓXIMOS EVENTOS</h1>
+              <h2 style="margin:4px 0 0;font-size:14px;font-weight:700;text-transform:uppercase;">${brandLabel} - ${escapeHtml(storeName || "UNIDADE")}</h2>
+            </div>
+            <div class="sep">${sep}</div>
+            <div>${eventsHtml}</div>
+            <div class="sep">${sep}</div>
+            <div style="margin-top:8px;padding:0 4px;">
+              <p style="margin:0;font-size:14px;font-weight:700;line-height:1.25;text-transform:uppercase;">Chame seus amigos e venha se divertir!</p>
+              <p style="margin:4px 0 0;font-size:10px;font-weight:500;">Nossos eventos são gratuitos. Esperamos por você!</p>
+            </div>
+            <div class="sep">${sep}</div>
+            <div style="font-size:10px;font-weight:700;line-height:1.5;">
+              ${state.whatsapp ? `<div>WHATSAPP: ${escapeHtml(state.whatsapp)}</div>` : ""}
+              <div>INSTAGRAM: @rihappy @pbkids</div>
+            </div>
+            <div class="sep">${sep}</div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0 12px;">
+              <div style="font-size:10px;font-weight:700;letter-spacing:0.025em;text-transform:uppercase;">Confira todos os nossos eventos!</div>
+              <div id="qr-events" class="qr-box" style="padding:6px;border:1px solid rgba(0,0,0,0.1);border-radius:4px;"></div>
+              <div style="font-size:9px;font-weight:500;opacity:0.6;">Escaneie o QR Code com seu celular</div>
+            </div>
+          </div>
+        `;
+        mountQrCode("qr-events", SUPER_EVENTOS_URL, 80);
+        return;
+      }
+
+      if (state.viewMode === "natal_campaign") {
+        const cfg = CAMPAIGN_CONFIG[autoBrand];
+        const legal = getLegalFooterText(autoBrand);
+
+        if (state.natalVariant === "v2") {
+          target.innerHTML = `
+            <div class="receipt receipt-sans" style="padding:12px 12px 16px;">
+              <div style="display:flex;flex-direction:column;align-items:center;">
+                <p style="margin:0;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;">
+                  NATAL ${cfg.brandUpper}${storeName ? " • " + escapeHtml(storeName) : ""}
+                </p>
+                <div class="solid-line" style="margin:6px 0;"></div>
+                <p style="margin:0;font-size:11px;font-weight:700;line-height:1.25;">
+                  Compre a partir de <strong style="font-weight:900;">R$ 199,99*</strong> e concorra a
+                </p>
+                <div style="margin:4px 0;line-height:1;">
+                  <div style="font-size:34px;font-weight:900;letter-spacing:-0.04em;">R$ 1.000</div>
+                  <div style="font-size:13px;font-weight:900;text-transform:uppercase;margin-top:2px;">POR MÊS EM VALE-COMPRAS*</div>
+                </div>
+                <p style="margin:2px 0 0;font-size:10px;font-weight:700;">
+                  2 prêmios de R$ 12 mil em Happy Vale (12x R$ 1.000)
+                </p>
+                <div id="qr-natal" class="qr-box" style="margin-top:8px;padding:4px;"></div>
+                <div style="margin-top:6px;background:#000;color:#fff;padding:5px 16px;border-radius:999px;">
+                  <span style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">Escaneie e cadastre seu cupom</span>
+                </div>
+                <p style="margin:8px 0 0;font-size:10.5px;font-weight:800;line-height:1.25;">
+                  CPF na nota + cadastro até 24/12 (23h59).<br/>Guarde o cupom fiscal!
+                </p>
+                <div class="solid-line" style="margin:8px 0;"></div>
+                <p style="margin:0;font-size:10px;line-height:1.32;font-weight:500;text-align:justify;">${escapeHtml(legal)}</p>
+              </div>
+            </div>
+          `;
+          mountQrCode("qr-natal", cfg.qrUrl, 112);
+        } else {
+          target.innerHTML = `
+            <div class="receipt receipt-sans" style="padding:16px;">
+              <div style="display:flex;flex-direction:column;align-items:center;">
+                <div style="width:100%;background:#000;color:#fff;padding:7px 8px;margin-bottom:14px;">
+                  <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;line-height:1.25;">A Magia do Natal o Ano Todo</div>
+                  ${storeName ? `<div style="font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-top:3px;">${cfg.brandUpper} - ${escapeHtml(storeName)}</div>` : ""}
+                </div>
+                <p style="margin:0;font-size:14px;font-weight:700;line-height:1.38;">
+                  Compre a partir de <span style="font-weight:800;">R$ 199,99*</span><br/>e concorra a
+                </p>
+                <div style="margin:10px 0 12px;line-height:0.95;">
+                  <div style="font-size:42px;font-weight:900;letter-spacing:-0.04em;">R$ 1.000</div>
+                  <div style="font-size:26px;font-weight:900;text-transform:uppercase;letter-spacing:-0.02em;margin-top:3px;">POR MÊS*</div>
+                </div>
+                <p style="margin:0;font-size:12px;font-weight:700;line-height:1.35;padding:0 4px;">
+                  em Happy Vale (vale-compras) para escolher seus brinquedos favoritos durante 12 meses!
+                </p>
+                <p style="margin:6px 0 0;font-size:10.5px;font-weight:500;">
+                  (2 prêmios de R$ 12 mil • 12x de R$ 1.000/mês)
+                </p>
+                <div class="solid-line" style="margin:12px 0;"></div>
+                <p style="margin:0;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:-0.01em;white-space:nowrap;">1. Peça CPF na nota • 2. Cadastre o cupom</p>
+                <p style="margin:4px 0 0;font-size:10px;font-weight:700;line-height:1.35;">Compras e cadastros: 05/12 a 24/12/2026 (23h59)</p>
+                <p style="margin:2px 0 0;font-size:10px;font-weight:700;line-height:1.35;">Guarde o cupom fiscal para validação!</p>
+                <div id="qr-natal" class="qr-box" style="margin-top:14px;padding:8px;border:3px solid #000;"></div>
+                <div style="margin-top:14px;width:100%;background:#000;color:#fff;padding:9px 14px;border-radius:999px;">
+                  <div style="font-size:12px;font-weight:700;line-height:1.3;">Escaneie e cadastre seu cupom<br/>para participar da promoção</div>
+                </div>
+                <p style="margin:10px 0 0;font-size:10.5px;font-weight:700;letter-spacing:-0.01em;">${escapeHtml(cfg.displayUrl)}</p>
+                <div class="solid-line" style="margin:12px 0;"></div>
+                <p style="margin:0;font-size:9.8px;line-height:1.38;font-weight:500;text-align:justify;">${escapeHtml(legal)}</p>
+              </div>
+            </div>
+          `;
+          mountQrCode("qr-natal", cfg.qrUrl, 140);
+        }
+      }
+    }
+
+    function renderAll() {
+      // Tabs
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === state.viewMode);
+      });
+      // Panels
+      ["exchange_seal", "events", "discount", "natal_campaign"].forEach((m) => {
+        document.getElementById("panel-" + m).classList.toggle("hidden", state.viewMode !== m);
+      });
+      // Events-specific store fields
+      const isEvents = state.viewMode === "events";
+      document.getElementById("brand-field").classList.toggle("hidden", !isEvents);
+      document.getElementById("whatsapp-field").classList.toggle("hidden", !isEvents);
+      document.getElementById("store-grid").className = isEvents ? "grid-store-events" : "field";
+      document.getElementById("brandSelect").disabled = !getDerivedStoreCode();
+
+      renderOriginButtons();
+      if (isEvents) renderEventsEditor();
+      renderPreview();
+    }
+
+    async function handleDownloadPdf() {
+      if (!isPrintEnabled()) return;
+      const btn = document.getElementById("downloadPdfBtn");
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Gerando PDF...";
+
+      try {
+        await new Promise((r) => requestAnimationFrame(r));
+        const element = document.getElementById("capture-target");
+        const canvas = await html2canvas(element, {
+          scale: 4,
+          backgroundColor: "#ffffff",
+          useCORS: true,
+          logging: false
+        });
+        const imgData = canvas.toDataURL("image/jpeg", 1.0);
+        const { jsPDF } = window.jspdf;
+
+        if (state.viewMode === "exchange_seal") {
+          const pdf = new jsPDF({
+            orientation: "landscape",
+            unit: "mm",
+            format: [102, 48]
+          });
+          pdf.addImage(imgData, "JPEG", 0, 0, 102, 48);
+          pdf.save("selo_troca.pdf");
+        } else {
+          const mmWidth = 80;
+          const mmHeight = (canvas.height * mmWidth) / canvas.width;
+          const pdf = new jsPDF({
+            orientation: "portrait",
+            unit: "mm",
+            format: [mmWidth, mmHeight]
+          });
+          pdf.addImage(imgData, "JPEG", 0, 0, mmWidth, mmHeight);
+          pdf.save(state.viewMode === "natal_campaign" ? "campanha_natal.pdf" : "etiqueta.pdf");
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao gerar PDF. Tente novamente.");
+      } finally {
+        btn.disabled = !isPrintEnabled();
+        btn.textContent = originalText;
+      }
+    }
+
+    // Event Listeners
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.viewMode = btn.dataset.tab;
+        renderAll();
+      });
+    });
+
+    document.getElementById("storeCode").addEventListener("change", (e) => {
+      state.storeCode = e.target.value;
+      if (state.storeCode && state.storeCode !== "OUTRA") {
+        state.brand = getBrandFromStoreCode(state.storeCode);
+      }
+      syncInputsFromState();
+      persistState();
+      renderAll();
+    });
+
+    document.getElementById("customStore").addEventListener("input", (e) => {
+      const v = e.target.value.replace(/\D/g, "").slice(0, 4);
+      e.target.value = v;
+      state.customStore = v;
+      if (v) state.brand = getBrandFromStoreCode(v);
+      document.getElementById("brandSelect").value = state.brand;
+      persistState();
+      renderAll();
+    });
+
+    document.getElementById("brandSelect").addEventListener("change", (e) => {
+      state.brand = e.target.value;
+      persistState();
+      renderPreview();
+    });
+
+    document.getElementById("whatsappInput").addEventListener("input", (e) => {
+      const f = formatWhatsapp(e.target.value);
+      e.target.value = f;
+      state.whatsapp = f;
+      persistState();
+      renderPreview();
+    });
+
+    document.getElementById("sameThemeCheck").addEventListener("change", (e) => {
+      state.isSameThemeAllMonth = e.target.checked;
+      renderEventsEditor();
+      renderPreview();
+    });
+
+    document.getElementById("addEventBtn").addEventListener("click", () => {
+      if (state.events.length >= MAX_EVENTS) return;
+      const newEvt = {
+        id: "evt_" + Date.now(),
+        title: "",
+        subtitle: "",
+        date: new Date().toISOString().split("T")[0],
+        startTime: "14:00",
+        endTime: "20:00",
+        description: "",
+        predefinedEvent: "outro",
+        brand: state.brand || "ri_happy",
+        isActive: true,
+        timeFormat: "range"
+      };
+      state.events.push(newEvt);
+      state.openEventId = newEvt.id;
+      persistState();
+      renderEventsEditor();
+      renderPreview();
+    });
+
+    document.querySelectorAll("[data-natal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.natalVariant = btn.dataset.natal;
+        document.querySelectorAll("[data-natal]").forEach((b) =>
+          b.classList.toggle("active", b.dataset.natal === state.natalVariant)
+        );
+        renderPreview();
+      });
+    });
+
+    document.getElementById("downloadPdfBtn").addEventListener("click", handleDownloadPdf);
+
+    function loadStoresFromSheet() {
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler((codes) => {
+            if (Array.isArray(codes) && codes.length > 0) {
+              STORE_CODES = codes;
+              populateStoreSelect();
+              syncInputsFromState();
+            }
+          })
+          .getStores();
+      }
+    }
+
+    // Init
+    populateStoreSelect();
+    renderAll();
+    loadSavedState();
+    loadStoresFromSheet();
+  </script>
+</body>
+</html>
