@@ -560,11 +560,18 @@ export default function Home() {
                     </div>
                   </div>
 
+                  {getBrandFromStoreCode(derivedStoreCode) === 'pb_kids' && (
+                    <div className="bg-amber-50 rounded-xl p-3.5 border border-amber-200 text-amber-900 text-xs font-medium leading-snug">
+                      <b>Atenção (Loja PB Kids):</b> conforme o Regulamento (item 1.2 e item 14), esta promoção é da bandeira <b>Ri Happy</b> e o Happy Vale emitido é de uso exclusivo nas lojas/site Ri Happy.
+                    </div>
+                  )}
+
                   <div className="bg-zinc-50 rounded-xl p-4 border border-zinc-200/70 text-zinc-700">
                     <ul className="space-y-1.5 text-xs font-medium leading-snug list-disc pl-4">
-                      <li><b>Mecânica:</b> compras a partir de R$ 199,99 com CPF na nota = 1 Número da Sorte (máx. 3/CPF).</li>
-                      <li><b>Período:</b> 05/12/2026 a 24/12/2026 • Sorteio em 30/12/2026.</li>
-                      <li><b>QR Code:</b> www.gruporihappy.com.br/natalrihappy</li>
+                      <li><b>Mecânica:</b> compras a partir de R$ 199,99 (valor pago após descontos) com CPF na nota = 1 Nº da Sorte/cupom (não cumulativo por valor; máx. 3/CPF).</li>
+                      <li><b>Obrigatório:</b> cadastrar o cupom no hotsite com o <b>mesmo CPF da nota</b> e guardar o documento fiscal.</li>
+                      <li><b>Período:</b> compras/cadastros de 05/12 a 24/12/2026 (23h59 Brasília) • Sorteio Loteria Federal 30/12/2026 • Apuração 04/01/2027.</li>
+                      <li><b>Prêmio:</b> 2 ganhadores • 12x Happy Vale de R$ 1.000/mês (não conversível em dinheiro).</li>
                     </ul>
                   </div>
                 </CardContent>

@@ -32,29 +32,29 @@ export function NatalCampaignCoupon({ storeName, variant = 'v1' }: NatalCampaign
             style={{ backgroundColor: '#000000', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}
           />
 
-          {/* Chamada curta e direta */}
-          <p className="text-xs font-bold leading-tight text-black">
-            Compre <span className="font-black">R$ 199,99</span> e concorra a
+          {/* Chamada curta e juridicamente precisa */}
+          <p className="text-[11px] font-bold leading-tight text-black">
+            Compras a partir de <span className="font-black">R$ 199,99*</span> concorrem a
           </p>
 
           <div className="my-1 leading-none">
             <p className="font-black text-[34px] leading-none tracking-tighter text-black">
               R$ 1.000
             </p>
-            <p className="font-black text-base uppercase tracking-tight text-black">
-              POR MÊS EM BRINQUEDOS
+            <p className="font-black text-[13px] uppercase tracking-tight text-black mt-0.5">
+              POR MÊS EM VALE-COMPRAS*
             </p>
           </div>
 
-          <p className="text-[11px] font-bold leading-tight text-black">
-            todos os meses, o ano todo!
+          <p className="text-[10px] font-bold leading-tight text-black">
+            12x de R$ 1.000 em Happy Vale • 2 ganhadores
           </p>
 
           {/* QR Code compacto */}
-          <div className="mt-2.5 bg-white p-1">
+          <div className="mt-2 bg-white p-1">
             <QRCode
               value={CAMPAIGN_QR_URL}
-              size={116}
+              size={112}
               bgColor="#ffffff"
               fgColor="#000000"
               level="M"
@@ -66,23 +66,35 @@ export function NatalCampaignCoupon({ storeName, variant = 'v1' }: NatalCampaign
             className="mt-1.5 bg-black text-white py-1 px-4 rounded-full"
             style={{ backgroundColor: '#000000', color: '#ffffff', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}
           >
-            <p className="text-[11px] font-bold uppercase tracking-wide leading-tight">
-              Escaneie para participar
+            <p className="text-[10.5px] font-bold uppercase tracking-wide leading-tight">
+              Escaneie e cadastre seu cupom
             </p>
           </div>
+
+          {/* Aviso essencial anti-reclamação */}
+          <p className="text-[9.5px] font-extrabold leading-tight text-black mt-2">
+            Obrigatório CPF na nota + cadastro até 24/12.
+            <br />
+            Guarde o cupom fiscal.
+          </p>
 
           <div
             className="w-full h-[1px] bg-black my-2"
             style={{ backgroundColor: '#000000', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}
           />
 
-          {/* Rodapé legal resumido */}
-          <p className="text-[8px] leading-tight font-medium text-black">
-            05/12 a 24/12/2026 • CPF na nota = 1 nº da sorte (máx. 3/CPF) • Sorteio 30/12/2026
-            <br />
-            Regulamento: www.gruporihappy.com.br/natalrihappy
-            <br />
-            Cert. Autorização SPA/ME nº 04.054968/2026
+          {/* Rodapé legal sintético sem brechas */}
+          <p className="text-[7.5px] leading-[1.28] font-medium text-black text-justify">
+            *Promoção &quot;A Magia do Natal o Ano Todo&quot; (05/12/2026 a 04/01/2027; Assemelhada
+            a Sorteio). +18 anos, residentes no Brasil. Compras e cadastros de 05/12 a 24/12/2026
+            (23h59 Brasília; lojas físicas conforme horário de funcionamento). A partir de R$ 199,99
+            (valor efetivamente pago, após descontos) c/ CPF na nota = 1 Nº da Sorte/cupom (não
+            cumulativo por valor; máx. 3/CPF; mesmo CPF na nota e no cadastro). Exceto
+            vale-presente/cartão-conteúdo, serviços, marketplace, trocas e compras
+            canceladas/devolvidas. Prêmio em Happy Vale (não conversível em dinheiro; uso exclusivo
+            Ri Happy; até 3 resgates/vale). Sorteio Loteria Federal 30/12/2026; apuração 04/01/2027.
+            Regulamento completo e lojas participantes: www.gruporihappy.com.br/natalrihappy. Cert.
+            SPA/ME nº 04.054968/2026.
           </p>
         </div>
 
@@ -127,39 +139,50 @@ export function NatalCampaignCoupon({ storeName, variant = 'v1' }: NatalCampaign
 
           {/* Chamada Principal */}
           <p className="text-sm font-bold leading-snug text-black">
-            Ao comprar <span className="font-extrabold">R$199,99</span>,
+            Em compras a partir de <span className="font-extrabold">R$ 199,99*</span>,
             <br />
             você concorre a
           </p>
 
           {/* Prêmio em Destaque */}
-          <div className="my-2.5 flex flex-col items-center justify-center">
-            <span className="font-black text-[44px] leading-[0.95] tracking-tighter text-black">
+          <div className="my-2 flex flex-col items-center justify-center">
+            <span className="font-black text-[42px] leading-[0.95] tracking-tighter text-black">
               R$ 1.000
             </span>
-            <span className="font-black text-[30px] leading-none tracking-tight uppercase text-black mt-0.5">
-              POR MÊS
+            <span className="font-black text-[26px] leading-none tracking-tight uppercase text-black mt-0.5">
+              POR MÊS*
             </span>
           </div>
 
-          {/* Subtítulo */}
+          {/* Subtítulo fiel ao regulamento */}
           <p className="text-xs font-bold leading-snug text-black px-1">
-            para gastar em brinquedos,
-            <br />
-            todos os meses, durante
-            <br />
-            o ano todo!
+            em vale-compras (Happy Vale) para gastar em brinquedos, todos os meses, durante 1 ano!
+          </p>
+          <p className="text-[10px] font-semibold text-black mt-1">
+            (2 contemplados • 12x de R$ 1.000 por ganhador)
+          </p>
+
+          {/* Passo a passo obrigatório */}
+          <div
+            className="w-full h-[1px] bg-black my-2.5"
+            style={{ backgroundColor: '#000000', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}
+          />
+          <p className="text-[10px] font-extrabold uppercase leading-snug text-black">
+            1. Peça CPF na nota • 2. Cadastre o cupom
+          </p>
+          <p className="text-[9.5px] font-bold text-black mt-0.5">
+            Guarde o cupom fiscal para validação!
           </p>
 
           {/* QR Code com moldura P&B */}
           <div
-            className="mt-4 p-[3px] bg-black inline-block"
+            className="mt-3 p-[3px] bg-black inline-block"
             style={{ backgroundColor: '#000000', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}
           >
             <div className="bg-white p-2">
               <QRCode
                 value={CAMPAIGN_QR_URL}
-                size={148}
+                size={140}
                 bgColor="#ffffff"
                 fgColor="#000000"
                 level="M"
@@ -173,9 +196,9 @@ export function NatalCampaignCoupon({ storeName, variant = 'v1' }: NatalCampaign
             style={{ backgroundColor: '#000000', color: '#ffffff', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}
           >
             <p className="text-xs font-bold leading-tight">
-              Escaneie para participar
+              Escaneie e cadastre seu cupom
               <br />
-              da promoção
+              para participar da promoção
             </p>
           </div>
 
@@ -189,15 +212,24 @@ export function NatalCampaignCoupon({ storeName, variant = 'v1' }: NatalCampaign
             style={{ backgroundColor: '#000000', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}
           />
 
-          {/* Texto Legal */}
-          <p className="text-[8.5px] leading-[1.3] font-medium text-black text-justify">
-            Promoção &quot;A Magia do Natal o Ano Todo&quot;, válida para compras e cadastros de
-            05/12/2026 a 24/12/2026 (maiores de 18 anos). Compras a partir de R$ 199,99 com CPF na
-            nota = 1 Número da Sorte (limite de 3/CPF). Promoção não cumulativa; não participam
-            itens de troca (necessário novo cupom fiscal elegível), marketplace, serviços e
-            vale-presente. Sorteio em 30/12/2026. Regulamento completo em
-            www.gruporihappy.com.br/natalrihappy. Imagens meramente ilustrativas. Certificado de
-            Autorização SPA/ME nº 04.054968/2026.
+          {/* Texto Legal Completo */}
+          <p className="text-[8px] leading-[1.3] font-medium text-black text-justify">
+            *Promoção &quot;A Magia do Natal o Ano Todo&quot; (Modalidade Assemelhada a Sorteio),
+            válida de 05/12/2026 a 04/01/2027, para pessoas físicas maiores de 18 anos, residentes
+            no Brasil. Período de compras e cadastros: 05/12/2026 (00h01) a 24/12/2026 (23h59,
+            horário de Brasília; lojas físicas conforme horário de funcionamento). Compras a partir
+            de R$ 199,99 (valor efetivamente pago, após descontos), com CPF na nota, nas lojas
+            físicas participantes e site rihappy.com.br = 1 Número da Sorte por cupom fiscal (não
+            cumulativo por valor; limite de 3/CPF). Obrigatório cadastrar o cupom no hotsite com o
+            mesmo CPF da nota e guardar o documento fiscal. Não participam compras com
+            vale-presente/cartão-conteúdo, serviços, marketplace, itens de troca (necessário novo
+            cupom fiscal elegível) ou compras canceladas/estornadas/devolvidas. Prêmio: 2
+            contemplados, cada um receberá 12 vales-compras (Happy Vale) mensais de R$ 1.000 (total
+            R$ 12.000), não conversíveis em dinheiro, de uso exclusivo na bandeira Ri Happy (até 3
+            resgates por vale: 2 em loja física e 1 no site). Sorteio pela Loteria Federal em
+            30/12/2026; apuração em 04/01/2027. Consulte o regulamento completo e as lojas
+            participantes em www.gruporihappy.com.br/natalrihappy. Imagens meramente ilustrativas.
+            Certificado de Autorização SPA/ME nº 04.054968/2026.
           </p>
         </div>
       </div>
