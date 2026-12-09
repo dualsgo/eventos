@@ -541,7 +541,7 @@ export default function Home() {
                     <Label className="text-zinc-700 font-semibold text-xs">Versão do Cupom</Label>
                     <div className="grid grid-cols-2 gap-3">
                       {([
-                        { id: 'v1', title: 'Versão 1', desc: 'Completa (com moldura e regulamento)' },
+                        { id: 'v1', title: 'Versão 1', desc: 'Completa (com regulamento detalhado)' },
                         { id: 'v2', title: 'Versão 2', desc: 'Compacta (mais curta, sem excessos)' },
                       ] as const).map((opt) => (
                         <button
