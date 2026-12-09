@@ -2,21 +2,46 @@
 
 import QRCode from 'react-qr-code';
 import { Card } from '@/components/ui/card';
+import { getBrandFromStoreCode } from '@/data/stores';
 
 export type NatalCampaignVariant = 'v1' | 'v2';
 
 interface NatalCampaignCouponProps {
+  storeCode?: string;
   storeName?: string;
   variant?: NatalCampaignVariant;
 }
 
 const RECEIPT_WIDTH_PX = 302;
 const RECEIPT_MIN_HEIGHT_PX = 113;
-const CAMPAIGN_QR_URL = 'http://www.gruporihappy.com.br/natalrihappy';
-const LEGAL_FOOTER_TEXT =
-  '*Promoção "A Magia do Natal o Ano Todo" (Modalidade Assemelhada a Sorteio), para pessoas físicas maiores de 18 anos, residentes no Brasil. Compras e cadastros: 05/12/2026 (00h01) a 24/12/2026 (23h59, horário de Brasília; lojas físicas conforme horário de funcionamento). Compras a partir de R$ 199,99 (valor efetivamente pago, após descontos), com CPF na nota, nas lojas físicas participantes e site rihappy.com.br = 1 Número da Sorte por cupom fiscal (não cumulativo por valor; limite de 3/CPF). Obrigatório cadastrar o cupom no hotsite com o mesmo CPF da nota e guardar o documento fiscal. Não participam compras com vale-presente/cartão-conteúdo, serviços, marketplace, itens de troca (necessário novo cupom fiscal elegível) ou compras canceladas/estornadas/devolvidas. Prêmio: 2 contemplados, cada um receberá 12 vales-compras (Happy Vale) mensais de R$ 1.000 (total R$ 12.000), não conversíveis em dinheiro, de uso exclusivo na bandeira Ri Happy (até 3 resgates por vale: 2 em loja física e 1 no site). Sorteio pela Loteria Federal em 30/12/2026; apuração em 04/01/2027 (divulgação do resultado em até 15 dias úteis após a apuração). Consulte o regulamento completo e as lojas participantes em www.gruporihappy.com.br/natalrihappy. Imagens meramente ilustrativas. Certificado de Autorização SPA/ME nº 04.054968/2026.';
 
-export function NatalCampaignCoupon({ storeName, variant = 'v1' }: NatalCampaignCouponProps) {
+const CAMPAIGN_CONFIG = {
+  ri_happy: {
+    brandUpper: 'RI HAPPY',
+    brandTitle: 'Ri Happy',
+    siteHost: 'rihappy.com.br',
+    qrUrl: 'http://www.gruporihappy.com.br/natalrihappy',
+    displayUrl: 'www.gruporihappy.com.br/natalrihappy',
+  },
+  pb_kids: {
+    brandUpper: 'PB KIDS',
+    brandTitle: 'PB Kids',
+    siteHost: 'pbkids.com.br',
+    qrUrl: 'https://natal.gruporihappy.com.br/natalpbkids/',
+    displayUrl: 'natal.gruporihappy.com.br/natalpbkids',
+  },
+} as const;
+
+function getLegalFooterText(brand: 'ri_happy' | 'pb_kids') {
+  const cfg = CAMPAIGN_CONFIG[brand];
+  return `*Promoção "A Magia do Natal o Ano Todo" (Modalidade Assemelhada a Sorteio), para pessoas físicas maiores de 18 anos, residentes no Brasil. Compras e cadastros: 05/12/2026 (00h01) a 24/12/2026 (23h59, horário de Brasília; lojas físicas conforme horário de funcionamento). Compras a partir de R$ 199,99 (valor efetivamente pago, após descontos), com CPF na nota, nas lojas físicas participantes e site ${cfg.siteHost} = 1 Número da Sorte por cupom fiscal (não cumulativo por valor; limite de 3/CPF). Obrigatório cadastrar o cupom no hotsite com o mesmo CPF da nota e guardar o documento fiscal. Não participam compras com vale-presente/cartão-conteúdo, serviços, marketplace, itens de troca (necessário novo cupom fiscal elegível) ou compras canceladas/estornadas/devolvidas. Prêmio: 2 contemplados, cada um receberá 12 vales-compras (Happy Vale) mensais de R$ 1.000 (total R$ 12.000), não conversíveis em dinheiro, de uso exclusivo na bandeira ${cfg.brandTitle} (até 3 resgates por vale: 2 em loja física e 1 no site). Sorteio pela Loteria Federal em 30/12/2026; apuração em 04/01/2027 (divulgação do resultado em até 15 dias úteis após a apuração). Consulte o regulamento completo e as lojas participantes em ${cfg.displayUrl}. Imagens meramente ilustrativas. Certificado de Autorização SPA/ME nº 04.054968/2026.`;
+}
+
+export function NatalCampaignCoupon({ storeCode = '', storeName, variant = 'v1' }: NatalCampaignCouponProps) {
+  const brand = getBrandFromStoreCode(storeCode);
+  const cfg = CAMPAIGN_CONFIG[brand];
+  const legalFooterText = getLegalFooterText(brand);
+
   if (variant === 'v2') {
     return (
       <Card
@@ -26,7 +51,7 @@ export function NatalCampaignCoupon({ storeName, variant = 'v1' }: NatalCampaign
         <div className="flex flex-col items-center">
           {/* Cabeçalho enxuto */}
           <p className="text-[10px] font-extrabold uppercase tracking-widest text-black">
-            NATAL RI HAPPY{storeName ? ` • ${storeName}` : ''}
+            NATAL {cfg.brandUpper}{storeName ? ` • ${storeName}` : ''}
           </p>
 
           <div
@@ -55,7 +80,7 @@ export function NatalCampaignCoupon({ storeName, variant = 'v1' }: NatalCampaign
           {/* QR Code compacto */}
           <div className="mt-2 bg-white p-1">
             <QRCode
-              value={CAMPAIGN_QR_URL}
+              value={cfg.qrUrl}
               size={112}
               bgColor="#ffffff"
               fgColor="#000000"
@@ -87,7 +112,7 @@ export function NatalCampaignCoupon({ storeName, variant = 'v1' }: NatalCampaign
 
           {/* Rodapé legal unificado */}
           <p className="text-[10px] leading-[1.32] font-medium text-black text-justify">
-            {LEGAL_FOOTER_TEXT}
+            {legalFooterText}
           </p>
         </div>
 
@@ -120,7 +145,7 @@ export function NatalCampaignCoupon({ storeName, variant = 'v1' }: NatalCampaign
           </p>
           {storeName && (
             <p className="text-[10px] font-semibold uppercase tracking-wider mt-0.5">
-              RI HAPPY - {storeName}
+              {cfg.brandUpper} - {storeName}
             </p>
           )}
         </div>
@@ -171,7 +196,7 @@ export function NatalCampaignCoupon({ storeName, variant = 'v1' }: NatalCampaign
         >
           <div className="bg-white p-2">
             <QRCode
-              value={CAMPAIGN_QR_URL}
+              value={cfg.qrUrl}
               size={140}
               bgColor="#ffffff"
               fgColor="#000000"
@@ -193,7 +218,7 @@ export function NatalCampaignCoupon({ storeName, variant = 'v1' }: NatalCampaign
         </div>
 
         <p className="text-[11px] font-bold text-black mt-2 tracking-tight">
-          www.gruporihappy.com.br/natalrihappy
+          {cfg.displayUrl}
         </p>
 
         {/* Divisor sólido */}
@@ -204,7 +229,7 @@ export function NatalCampaignCoupon({ storeName, variant = 'v1' }: NatalCampaign
 
         {/* Texto Legal Completo unificado */}
         <p className="text-[10px] leading-[1.32] font-medium text-black text-justify">
-          {LEGAL_FOOTER_TEXT}
+          {legalFooterText}
         </p>
       </div>
 
