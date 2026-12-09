@@ -8,12 +8,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { PlusCircle, Printer, Download, CalendarDays, TicketPercent, Info } from 'lucide-react';
+import { PlusCircle, Printer, Download, CalendarDays, TicketPercent, Info, Gift } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { ExchangeSeal, type ExchangeOrigin } from '@/components/exchange-seal';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SurveyInviteCoupon } from '@/components/survey-invite-coupon';
+import { NatalCampaignCoupon } from '@/components/natal-campaign-coupon';
 import { useToast } from '@/hooks/use-toast';
 import { STORE_CODES, getBrandFromStoreCode } from '@/data/stores';
 
@@ -24,7 +25,7 @@ const LOCAL_STORAGE_KEY_BRAND = "eventPrinter.brand";
 const LOCAL_STORAGE_KEY_WHATSAPP = "eventPrinter.whatsapp";
 const LOCAL_STORAGE_KEY_EVENTS = "eventPrinter.events";
 
-type ViewMode = 'exchange_seal' | 'events' | 'discount' | 'survey_invite';
+type ViewMode = 'exchange_seal' | 'events' | 'discount' | 'natal_campaign' | 'survey_invite';
 
 export type Brand = 'ri_happy' | 'pb_kids';
 
@@ -128,7 +129,7 @@ export default function Home() {
           format: [mmWidth, mmHeight]
         });
         pdf.addImage(imgData, 'JPEG', 0, 0, mmWidth, mmHeight);
-        pdf.save('etiqueta.pdf');
+        pdf.save(viewMode === 'natal_campaign' ? 'campanha_natal.pdf' : 'etiqueta.pdf');
       }
     } catch (error) {
       console.error('Erro ao gerar PDF:', error);
@@ -187,7 +188,7 @@ export default function Home() {
   }, [storeCode, customStore, brand, whatsapp, events]);
 
   useEffect(() => {
-    document.body.classList.remove('print-events', 'print-discount', 'print-exchange_seal', 'print-survey_invite');
+    document.body.classList.remove('print-events', 'print-discount', 'print-exchange_seal', 'print-natal_campaign', 'print-survey_invite');
     document.body.classList.add(`print-${viewMode}`);
   }, [viewMode]);
 
@@ -303,7 +304,7 @@ export default function Home() {
           <div className="no-print w-full flex flex-col gap-4 lg:pr-2">
 
             {/* Navigation tabs */}
-            <div className="no-print grid grid-cols-3 p-1.5 bg-white/70 backdrop-blur-md rounded-2xl w-full gap-1.5 border border-zinc-200/60 shadow-sm relative z-50">
+            <div className="no-print grid grid-cols-2 sm:grid-cols-4 p-1.5 bg-white/70 backdrop-blur-md rounded-2xl w-full gap-1.5 border border-zinc-200/60 shadow-sm relative z-50">
               <button
                 onClick={() => setViewMode('exchange_seal')}
                 className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
@@ -336,6 +337,17 @@ export default function Home() {
               >
                 <TicketPercent className="h-4 w-4 shrink-0" />
                 <span>Cupom 10%</span>
+              </button>
+              <button
+                onClick={() => setViewMode('natal_campaign')}
+                className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                  viewMode === 'natal_campaign'
+                    ? 'bg-zinc-900 shadow text-white'
+                    : 'text-zinc-500 hover:text-zinc-800 hover:bg-zinc-100'
+                }`}
+              >
+                <Gift className="h-4 w-4 shrink-0" />
+                <span>Natal</span>
               </button>
             </div>
 
@@ -512,6 +524,25 @@ export default function Home() {
               </Card>
             )}
 
+            {viewMode === 'natal_campaign' && (
+              <Card className="shadow-sm border-none ring-1 ring-gray-200 bg-zinc-900/5">
+                <CardContent className="pt-4 px-5 pb-5">
+                  <div className="bg-white rounded-2xl p-5 border border-zinc-200 text-zinc-800">
+                    <p className="font-bold flex items-center gap-2 mb-3 text-zinc-900">
+                      <Gift className="h-5 w-5" />
+                      Campanha &quot;A Magia do Natal o Ano Todo&quot;
+                    </p>
+                    <ul className="space-y-2 text-sm font-medium leading-tight list-disc pl-5 text-zinc-600">
+                      <li>Versão em <b>preto e branco (80mm)</b> otimizada para impressão direta na impressora térmica.</li>
+                      <li><b>Mecânica:</b> compras a partir de R$ 199,99 com CPF na nota = 1 Número da Sorte (limite de 3/CPF).</li>
+                      <li><b>Período:</b> compras e cadastros de 05/12/2026 a 24/12/2026. Sorteio em 30/12/2026.</li>
+                      <li><b>QR Code:</b> redireciona para <span className="font-semibold text-zinc-800">www.gruporihappy.com.br/natalrihappy</span>.</li>
+                    </ul>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             {viewMode === 'exchange_seal' && (
               <Card className="shadow-none border border-zinc-200/60 bg-white/60 backdrop-blur-xl rounded-2xl">
                 <CardHeader className="border-b border-zinc-100 pb-4 pt-5 px-5">
@@ -556,7 +587,26 @@ export default function Home() {
           {/* RIGHT COLUMN — Preview + Ações de Impressão */}
           <div className="flex flex-col items-center justify-start gap-4 w-full pb-4">
             <div id="print-container" className="w-full overflow-x-auto no-scrollbar origin-top scale-[0.85] sm:scale-100 flex justify-center shrink-0 py-2 relative">
-              {viewMode === 'exchange_seal' && (
+              {viewMode === 'natal_campaign' && (
+              <Card className="shadow-sm border-none ring-1 ring-gray-200 bg-zinc-900/5">
+                <CardContent className="pt-4 px-5 pb-5">
+                  <div className="bg-white rounded-2xl p-5 border border-zinc-200 text-zinc-800">
+                    <p className="font-bold flex items-center gap-2 mb-3 text-zinc-900">
+                      <Gift className="h-5 w-5" />
+                      Campanha &quot;A Magia do Natal o Ano Todo&quot;
+                    </p>
+                    <ul className="space-y-2 text-sm font-medium leading-tight list-disc pl-5 text-zinc-600">
+                      <li>Versão em <b>preto e branco (80mm)</b> otimizada para impressão direta na impressora térmica.</li>
+                      <li><b>Mecânica:</b> compras a partir de R$ 199,99 com CPF na nota = 1 Número da Sorte (limite de 3/CPF).</li>
+                      <li><b>Período:</b> compras e cadastros de 05/12/2026 a 24/12/2026. Sorteio em 30/12/2026.</li>
+                      <li><b>QR Code:</b> redireciona para <span className="font-semibold text-zinc-800">www.gruporihappy.com.br/natalrihappy</span>.</li>
+                    </ul>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {viewMode === 'exchange_seal' && (
                 <style>{`
                   @media print {
                     @page {
@@ -598,6 +648,8 @@ export default function Home() {
                   />
                 ) : viewMode === 'discount' ? (
                   <DiscountCoupon storeName={storeName} brand={brand || 'ri_happy'} />
+                ) : viewMode === 'natal_campaign' ? (
+                  <NatalCampaignCoupon storeName={storeName} />
                 ) : viewMode === 'survey_invite' ? (
                   <SurveyInviteCoupon
                     storeCode={derivedStoreCode}
