@@ -8,13 +8,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { PlusCircle, Printer, Download, CalendarDays, TicketPercent, Info, Gift } from 'lucide-react';
+import { PlusCircle, Printer, Download, CalendarDays, TicketPercent, Info, Gift, ExternalLink } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { ExchangeSeal, type ExchangeOrigin } from '@/components/exchange-seal';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SurveyInviteCoupon } from '@/components/survey-invite-coupon';
 import { NatalCampaignCoupon, type NatalCampaignVariant } from '@/components/natal-campaign-coupon';
+import { CorporateMigrationNotice, CORPORATE_URL } from '@/components/corporate-migration-notice';
 import { useToast } from '@/hooks/use-toast';
 import { STORE_CODES, getBrandFromStoreCode } from '@/data/stores';
 
@@ -70,6 +71,7 @@ export default function Home() {
   const [exchangeOrigin, setExchangeOrigin] = useState<ExchangeOrigin>('ADD PICKUP');
   const [natalVariant, setNatalVariant] = useState<NatalCampaignVariant>('v1');
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
+  const [continueOnLegacyPage, setContinueOnLegacyPage] = useState(false);
 
   const derivedStoreCode = useMemo(() => {
     if (storeCode === 'OUTRA') {
@@ -296,9 +298,27 @@ export default function Home() {
     setEvents(prev => prev.filter((e) => e.id !== id));
   };
 
+  if (!continueOnLegacyPage) {
+    return <CorporateMigrationNotice onContinueHere={() => setContinueOnLegacyPage(true)} />;
+  }
+
   return (
     <main className="flex min-h-screen w-full flex-col items-center bg-zinc-50/50 font-sans">
-      <div className="w-full max-w-[1600px] mx-auto pt-8 pb-6 px-4 sm:px-6 flex flex-col">
+      <div className="no-print w-full bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-center">
+        <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-sm text-amber-950 font-medium">
+          <span>Esta página será desativada em breve. Use o novo portal corporativo (com e-mail da empresa conectado):</span>
+          <a
+            href={CORPORATE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-bold text-[#E10098] hover:underline"
+          >
+            <span>Acessar novo endereço</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        </div>
+      </div>
+      <div className="w-full max-w-[1600px] mx-auto pt-6 pb-6 px-4 sm:px-6 flex flex-col">
         <div className="flex flex-col lg:grid lg:grid-cols-[1fr,420px] xl:grid-cols-[1fr,460px] gap-6 xl:gap-8 items-start">
 
           {/* LEFT COLUMN — Formulários + navegação */}
